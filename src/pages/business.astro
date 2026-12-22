@@ -1,0 +1,147 @@
+---
+import Conversation from '../components/Conversation.astro';
+import Site from '../components/Site.astro';
+const stories = [
+  {
+    id: 'customers', topic: 'Customer service', title: 'Every customer has a story.',
+    lines: [['Customer', 'I’ve already explained this three times. Where’s my replacement?'], ['Your AI', 'It shipped yesterday. I can see the tracking number here.']],
+    evidence: 'Monday’s damage report, Tuesday’s call promising a replacement and Thursday’s shipping record.',
+  },
+  {
+    id: 'sales', topic: 'Sales', title: 'When should we call GreenTech?',
+    lines: [['Sales manager', 'We haven’t heard back in weeks. Did we lose the deal?'], ['Your AI', 'They’re waiting for budget approval in September. You agreed to call in early October.']],
+    evidence: 'The budget discussion in a meeting transcript, an email about annual pricing and the follow-up date in your CRM.',
+  },
+  {
+    id: 'operations', topic: 'Operations', title: 'Have we seen this before?',
+    lines: [['Shift lead', 'Line three is slowing down again. What happened last time?'], ['Your AI', 'Last November, Mark traced a similar slowdown to a faulty temperature sensor. Here’s his repair log.']],
+    evidence: 'The shift report describing the slowdown and Mark’s maintenance log from the same incident.',
+  },
+];
+const pairs = [
+  ['Design a storage schema', 'Choose which customer commitments to remember'],
+  ['Build semantic search', 'Collect the questions your team asks every day'],
+  ['Tune queries as records grow', 'Check answers against real cases'],
+  ['Maintain database code', 'Capture what worked and why'],
+];
+const features = [
+  ['Structured data', 'Find the right order by customer ID, shipment date or status.', 'M4 5h24v22H4z M4 12h24 M4 19h24 M13 12v15'],
+  ['Semantic search', 'A search for “late delivery” can find a message saying “my parcel still hasn’t arrived.”', 'M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M17 17l11 11 M6 11h2l2-4 3 8 2-4h1'],
+  ['Millions of records', 'Store and search millions of records as more teams contribute their work.', 'M2 9l14-6 14 6-14 6z M2 16l14 6 14-6 M2 23l14 6 14-6'],
+  ['Lower overhead', 'Reuse the same database across AI applications and spend less time maintaining separate search systems.', 'M4 24h24v5H4z M16 24V10 M6 10v6h20v-6 M3 3h6v7H3z M13 3h6v7h-6z M23 3h6v7h-6z'],
+];
+---
+<Site page="business" title="AI memory for your business" description="HyperSonic is an AI memory database in development. Explore business examples and subscribe on LinkedIn for the launch announcement.">
+  <Fragment slot="intro">
+    <h1><span>Your </span><span>company </span><span>already has </span><span>a memory.</span></h1>
+    <p>We’re building HyperSonic, an AI memory database that will connect emails, meeting notes and CRM records so your team can see what was promised to each customer.</p>
+  </Fragment>
+  <a slot="secondary" class="why" href="#customers">See examples ↓</a>
+
+  <section class="light" id="cases">
+    <div class="wrap split">
+      <div>
+        <h2>What could your AI remember?</h2>
+        <div class="topics" role="group" aria-label="Business examples">
+          {stories.map(({id,topic})=><button aria-controls={id} aria-pressed="false">{topic}<span aria-hidden="true">↗</span></button>)}
+        </div>
+      </div>
+      <div aria-live="polite">
+        {stories.map(({id,title,lines,evidence})=><article id={id}>
+          <h3>{title}</h3>
+          <Conversation lines={lines} />
+          <details><summary>Which records tell the story?</summary><p>{evidence}</p></details>
+        </article>)}
+        <small>Examples depend on the records you connect and the access you grant your AI.</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="company" class="wrap split">
+    <div>
+      <h2>We’re building the database. You build the knowledge.</h2>
+      <p>You choose which records to connect. HyperSonic will store the facts alongside the conversations that explain them. Your AI will be able to retrieve both the date a deal slipped and the reason the customer gave.</p>
+    </div>
+    <div class="features">
+      {features.map(([title,copy,path],i)=><details name="feature" open={i===0}>
+        <summary><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg>{title}</summary>
+        <p>{copy}</p>
+      </details>)}
+    </div>
+  </section>
+
+  <section class="light">
+    <div class="wrap split">
+      <div>
+        <h2>What could your team build instead?</h2>
+        <p>Building a database for AI memory takes time. Even after launch, someone has to keep search fast and reliable. What if your team spent those hours capturing the experience behind its best decisions?</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Building infrastructure</th><th scope="col">Building knowledge</th></tr></thead>
+        <tbody>{pairs.map(([work, value]) => <tr><td>{work}</td><td>{value}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+</Site>
+
+<style>
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: clamp(1rem, 1.35vw, 1.2rem) }
+  th, td { padding: 1rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+  th:first-child, td:first-child { padding-right: 1rem; width: 44% }
+  th:last-child, td:last-child, svg, strong { color: var(--accent) }
+  :global(.business .hero) { padding-block:clamp(3rem,5vw,6rem) }
+  .topics { display:grid; margin-top:2rem }
+  .topics button { display:flex; justify-content:space-between; padding:1rem 0; border-bottom:1px solid var(--line); font-size:1.2rem; text-align:left }
+  .topics button:is(:hover,[aria-pressed=true]) { background:transparent; color:var(--accent); text-decoration:none; padding-left:.65rem }
+  .topics button[aria-pressed=true] { border-color:currentColor; font-weight:650 }
+  .topics button[aria-pressed=true] span { transform:rotate(45deg) }
+  article { background:white; padding:clamp(1.25rem,3vw,3rem); border-radius:1.8rem; box-shadow:0 20px 60px #32113612 }
+  article p { max-width:none; opacity:1 }
+  article details { margin-top:1.5rem; border-bottom:none }
+  article summary { padding-bottom:0 }
+  small { margin:1.3rem 1rem 0 }
+  .features summary { justify-content:start }
+  .features summary::after { margin-left:auto }
+  .features p { padding-left:3rem }
+  @media(max-width:800px) {
+    .topics { display:flex; gap:1rem; flex-wrap:wrap }
+    .topics button { font-size:.94rem; padding:.5rem 0 }
+    .topics button span { display:none }
+    .topics button:is(:hover,[aria-pressed=true]) { padding-left:0 }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .topics button, .topics span { transition:all .3s }
+    article:not([hidden]), details[open] p { animation:answer .45s ease-out }
+    @keyframes answer { from { opacity:0; transform:translateY(14px) } }
+  }
+</style>
+<script>
+  const topics = document.querySelectorAll<HTMLButtonElement>('.topics button');
+  function selectStory(id:string) {
+    topics.forEach(button=>{
+      const story = document.getElementById(button.getAttribute('aria-controls')!)!;
+      story.hidden = story.id !== id;
+      button.setAttribute('aria-pressed',String(!story.hidden));
+    });
+  }
+  function followLink() {
+    const id = location.hash.slice(1);
+    if (!document.querySelector('#cases article[id="'+CSS.escape(id)+'"]')) return;
+    selectStory(id);
+    document.getElementById('cases')!.scrollIntoView();
+  }
+  topics.forEach(button=>{
+    button.onpointerenter = event => {
+      if (event.pointerType === 'mouse') selectStory(button.getAttribute('aria-controls')!);
+    };
+    button.onclick=()=>{
+      const id = button.getAttribute('aria-controls')!;
+      selectStory(id);
+      history.replaceState(null,'','#'+id);
+    };
+  });
+  selectStory('customers');
+  followLink();
+  window.addEventListener('hashchange',followLink);
+</script>

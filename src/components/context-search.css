@@ -1,0 +1,164 @@
+.clue-search { text-align: center }
+.clue-code {
+  background: linear-gradient(120deg, #fffcff, #f1e4fa);
+  color: var(--bg);
+  border: 1px solid #d9bce3;
+  box-shadow: 0 8px 26px #7228850c;
+  align-self: center;
+  padding: 1rem 1.3rem;
+  border-radius: 1rem;
+  min-width: 0;
+  text-align: left;
+  font-size: clamp(.85rem, 1.2vw, 1rem);
+  line-height: 1.65;
+}
+.clue-heading { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline }
+.clue-heading span { font-size: .85rem; color: var(--accent); white-space: nowrap }
+.clue-code ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .65rem 0 .8rem;
+  padding: 0 0 .85rem;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.clue-code li { padding: .18rem .75rem; border-radius: 2rem; background: #e8d4f1; color: #612177; font-size: .9rem; font-weight: 600 }
+.clue-code li.latest { background: var(--accent); color: white }
+/* Reserve the last row so selecting a clue never moves the controls. */
+.clue-code [aria-hidden=true] { visibility: hidden }
+.clue-code b { color: var(--accent) }
+.clue-syntax { display: grid }
+.clue-syntax code { grid-area: 1 / 1 }
+.clue-flow { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; isolation: isolate }
+.clue-stream {
+  position: absolute;
+  z-index: -1;
+  width: 75%;
+  left: 12.5%;
+  top: 50%;
+  height: 12rem;
+  transform: translateY(-50%);
+}
+.clue-stream svg { width: 100%; height: 100%; display: block; overflow: visible }
+.clue-stream i, .clue-flow button i {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fffcff;
+  border: 2px solid #aa77bc;
+}
+.clue-stream i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.65rem;
+  height: 1.65rem;
+  border-color: #fff;
+  background: var(--accent);
+  box-shadow: 0 0 10px #9a42ce, 0 0 30px 8px #c784edaa;
+}
+.clue-flow button {
+  position: relative;
+  display: grid;
+  grid-template-rows: 3.5rem 12rem 3.5rem;
+  justify-items: center;
+  align-items: center;
+  padding: 0;
+  border-radius: 1rem;
+  text-decoration: none;
+}
+.clue-flow button::before {
+  content: '';
+  position: absolute;
+  top: 3rem;
+  bottom: 3rem;
+  width: 1px;
+  background: #72288542;
+  z-index: -2;
+}
+.clue-flow button span {
+  padding: .5rem 1rem;
+  border: 1px solid #c8a9d2;
+  border-radius: 2rem;
+  background: #f5edf7;
+  font-weight: 600;
+}
+.clue-flow button[aria-pressed=true] {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px #a366bb88;
+}
+.clue-flow button:hover span { border-color: var(--accent) }
+.clue-flow .applied span { color: white; background: var(--accent); border-color: var(--accent) }
+.clue-flow .applied i { background: var(--accent); border-color: white }
+.clue-flow button small { margin: 0; font-variant-numeric: tabular-nums }
+.clue-flow button[aria-pressed=true] small { color: var(--accent); font-weight: 650; opacity: 1 }
+.clue-result { display: grid; place-items: center; min-height: 14rem; font-variant-numeric: tabular-nums }
+.clue-result h3 { font-size: clamp(2.2rem, 4vw, 3.7rem); color: var(--accent) }
+.clue-result p { margin: .55rem auto 0; min-height: 1.55em; max-width: 56ch }
+.clue-found {
+  width: min(100%, 39rem);
+  padding: 1.25rem 1rem;
+  background: radial-gradient(ellipse at top, #ebd6f5, #fffcff 85%);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 40px #72288510;
+}
+.clue-found strong { font-size: .94rem }
+.clue-found h3 { margin-top: .35rem; font-size: clamp(2rem, 3.2vw, 3rem) }
+.clue-search > small { margin-top: 1.5rem }
+@media (prefers-reduced-motion: no-preference) {
+  .clue-stream path { animation: ripple 3.4s ease-in-out infinite alternate; transform-origin: center }
+  .clue-stream path:nth-child(even) { animation-delay: -2s }
+  @keyframes ripple { from { transform: scaleY(.94) } to { transform: scaleY(1.05) } }
+  .clue-code li.latest { animation: recall .25s ease-out }
+  .clue-found { animation: recall .45s ease-out }
+  @keyframes recall { from { opacity: 0; transform: translateY(-12px) scale(.96) } }
+  .clue-flow button span { transition: background-color .25s, color .25s }
+}
+@media (max-width: 760px) {
+  .clue-code { padding: 1rem }
+  .clue-code li { font-size: .8rem; padding-inline: .55rem }
+  .clue-flow { grid-template-columns: 1fr }
+  .clue-flow button {
+    grid-template-columns: 40% 20% 40%;
+    grid-template-rows: 5rem;
+    font-size: .86rem;
+  }
+  .clue-flow button span { padding: .4rem .55rem; line-height: 1.2 }
+  .clue-flow button small { font-size: .82rem }
+  .clue-flow button::before { top: 50%; bottom: auto; height: 1px; width: 60% }
+  .clue-stream { left: 50%; width: 15rem; height: min(24vw, 8rem); transform: translate(-50%, -50%) rotate(90deg) }
+  .clue-result { min-height: 17rem }
+}
+
+.clue-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin: 1.6rem auto 2rem;
+  max-width: 76rem;
+}
+.clue-chat { display: grid; align-content: center; gap: .65rem; min-height: 15rem; text-align: left }
+.clue-chat > div {
+  padding: .65rem 1rem;
+  background: #fffcff;
+  border: 1px solid var(--line);
+  border-radius: .25rem 1.15rem 1.15rem;
+  width: fit-content;
+  max-width: 94%;
+}
+.clue-chat .clue-ai { justify-self: end; border-radius: 1.15rem .25rem 1.15rem 1.15rem; background: #e9d8f1; border-color: transparent }
+.clue-chat strong { font-size: .85rem; color: var(--accent) }
+.clue-chat .clue-ai strong { display: block; width: fit-content; margin-left: auto; padding: .1rem .65rem; color: white; background: var(--accent); border-radius: 1rem }
+.clue-chat p { margin: .25rem 0 0; font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.4; opacity: 1 }
+.clue-chat mark { background: var(--accent); color: white; border-radius: .28rem; padding: .04em .18em; box-decoration-break: clone }
+@media (prefers-reduced-motion: no-preference) {
+  .clue-chat > div { animation: recall .32s ease-out }
+}
+@media (max-width: 850px) {
+  .clue-pair { grid-template-columns: minmax(0, 1fr); gap: .8rem; margin: .8rem auto; max-width: 39rem }
+  .clue-chat { min-height: 14rem }
+}

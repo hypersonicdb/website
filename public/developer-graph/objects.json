@@ -1,0 +1,23 @@
+{
+  "objects": [
+    {
+      "id": "o5",
+      "name": "Rzeźba dziewczynki z misiem",
+      "w": 0.32,
+      "h": 0.96,
+      "frames": 49,
+      "columns": 11,
+      "photo": "o5.webp"
+    },
+    {
+      "id": "i4",
+      "name": "Dwaj biegnący chłopcy",
+      "w": 0.6206,
+      "h": 0.96,
+      "frames": 46,
+      "columns": 8,
+      "dashScale": 0.7,
+      "photo": "i4.webp"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+---
+const sources = [
+  ['Email', 'GreenTech asked for annual pricing.', 'M2 5h20v14H2z M2 6l10 8L22 6'],
+  ['Meeting notes', 'Budget approval is due in September.', 'M5 2h10l4 4v16H5z M9 10h6m-6 4h6m-6 4h3'],
+  ['CRM', 'Call GreenTech in early October.', 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0']
+];
+const plate = 'M-208 -10 L-20 -103 Q0 -113 20 -103 L208 -10 Q228 0 208 10 L20 103 Q0 113 -20 103 L-208 10 Q-228 0 -208 -10Z';
+---
+<div class="memory">
+  <svg class="stack" viewBox="0 0 600 460" aria-hidden="true">
+    <defs>
+      <linearGradient id="glass" x2="1" y2=".35">
+        <stop stop-color="#f8deff"/><stop offset=".09" stop-color="#a764ff"/>
+        <stop offset=".46" stop-color="#5628bc"/><stop offset=".52" stop-color="#efacff"/>
+        <stop offset=".72" stop-color="#915ffc"/><stop offset="1" stop-color="#92eaff"/>
+      </linearGradient>
+      <radialGradient id="surface">
+        <stop stop-color="#c592ff"/><stop offset=".58" stop-color="#7236de"/>
+        <stop offset="1" stop-color="#301562"/>
+      </radialGradient>
+      <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle r="1.1" cx="2" cy="2" fill="white"/>
+        <circle r="1.1" cx="7" cy="7" fill="white"/>
+      </pattern>
+      <g id="sheet">
+        <path d={plate} transform="translate(0 10)" fill="url(#glass)" stroke="#d1acff"/>
+        <path d={plate} fill="url(#surface)" stroke="url(#glass)" stroke-width="3"/>
+        <path d={plate} fill="url(#dots)" opacity=".55"/>
+        <path d={plate} transform="scale(.94)" stroke="#ffffff70" fill="none"/>
+      </g>
+    </defs>
+    {sources.map((_,i) => <g transform={`translate(300 ${317-i*89})`}>
+      <g class:list={['layer',{lit:i===2}]} data-layer={2-i}>
+        <use href="#sheet"/>
+        <g transform="scale(1 .5)" fill="none" stroke="white">
+          <circle r="84" opacity=".6"/>
+          <circle r="68" stroke-dasharray="2 5" stroke-width="5"/>
+          <path d="M-39 -33v66M39 -33v66M0 -40v80M-20 -18v36M20 -18v36" stroke-width="10" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>)}
+  </svg>
+  <div class="sources" role="group" aria-label="Explore sample records">
+    {sources.map(([name,record,path],i)=><button aria-pressed={i===0?'true':'false'} data-record={record}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg>{name}
+    </button>)}
+  </div>
+  <output>{sources[0][1]}</output>
+</div>
+<script>
+  const memory = document.querySelector<HTMLElement>('.memory')!;
+  const buttons = memory.querySelectorAll('button');
+  const output = memory.querySelector('output')!;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  buttons.forEach((button,index)=>{
+    button.onpointerenter = event => {
+      if (event.pointerType === 'mouse') button.click();
+    };
+    button.onclick=()=>{
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      memory.querySelectorAll('[data-layer]').forEach(layer=>layer.classList.toggle('lit',layer.getAttribute('data-layer')===String(index)));
+      output.value = button.dataset.record!;
+      if(motion.matches) output.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:350});
+    };
+  });
+  const stack = memory.querySelector('svg')!;
+  memory.onpointermove = event=>{
+    if(!motion.matches || event.pointerType!=='mouse') return;
+    const rect = memory.getBoundingClientRect();
+    stack.style.transform = `perspective(800px) rotateY(${16*((event.clientX-rect.left)/rect.width-.5)}deg) rotateX(${12*(.5-(event.clientY-rect.top)/rect.height)}deg)`;
+  };
+  memory.onpointerleave = ()=>stack.style.transform='';
+</script>
+<style>
+  .memory { text-align:center; position:relative }
+  .stack { width:100%; display:block; overflow:visible }
+  .layer { opacity:.76 }
+  .lit { opacity:1; transform:translateY(-21px); filter:drop-shadow(0 9px 14px #b15aff) brightness(1.3) }
+  .sources { display:flex; justify-content:center; gap:.5rem }
+  button { display:flex; align-items:center; gap:.45rem; border-radius:2rem; padding:.7rem 1rem; border:1px solid #ffffff38; background:#221933; font-size:clamp(.8rem,1.1vw,1rem) }
+  button:hover { border-color:white; text-decoration:none }
+  button[aria-pressed=true] { background:#eee2ff; color:#271544 }
+  output { display:block; margin-top:1rem; color:#dccff4; font-size:clamp(.88rem,1.2vw,1.12rem) }
+  @media(max-width:500px) { button { padding:.7rem .55rem; gap:.25rem } .sources { gap:.25rem } }
+  @media(prefers-reduced-motion:no-preference) {
+    .stack { transition:transform .35s ease-out; animation:arrive 1s ease-out }
+    .layer,button { transition:all .45s }
+    @keyframes arrive { from { opacity:0; transform:translateY(35px) scale(.85) } }
+  }
+</style>

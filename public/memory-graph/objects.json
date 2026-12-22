@@ -1,0 +1,42 @@
+{
+  "objects": [
+    {
+      "id": "o5",
+      "name": "Rzeźba dziewczynki z misiem",
+      "w": 0.32,
+      "h": 0.96,
+      "frames": 49,
+      "columns": 11,
+      "photo": "o5.webp"
+    },
+    {
+      "id": "i1",
+      "name": "Spotkanie biznesowe przy biurku",
+      "w": 0.64,
+      "h": 0.96,
+      "photo": "i1.webp",
+      "frames": 49,
+      "columns": 7
+    },
+    {
+      "id": "i2",
+      "name": "Potykający się chłopiec",
+      "w": 0.64,
+      "h": 0.96,
+      "frames": 49,
+      "columns": 7,
+      "photo": "i2.webp",
+      "discreteFrames": true
+    },
+    {
+      "id": "i3",
+      "name": "Mężczyzna piszący przy biurku",
+      "w": 0.64,
+      "h": 0.96,
+      "frames": 16,
+      "columns": 4,
+      "seconds": 2.4,
+      "photo": "i3.webp"
+    }
+  ]
+}

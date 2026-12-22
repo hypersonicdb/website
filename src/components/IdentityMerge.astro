@@ -1,0 +1,141 @@
+---
+const email = 'alex@spacelab.example';
+const records = [
+  { source: 'Email', date: 'May 2', name: 'Alexander', surname: 'Moore', id: '106', email, color: '#ffc596', fields: { Company: 'SpaceLab', City: 'London' } },
+  { source: 'Calendar', date: 'May 9', name: 'A.', surname: 'Moore', id: '824', email, color: '#82e3de', fields: { City: 'Berlin' } },
+  { source: 'Chat', date: 'May 14', name: 'Alex', surname: 'Moore', id: '824', email, color: '#e8abff', fields: { Goal: 'First marathon' } },
+];
+type Person = typeof records[number];
+const rules = [
+  { label: 'by-email', nameSource: 'Email', key: (r: Person) => r.email },
+  { label: 'by-id', nameSource: 'Chat', key: (r: Person) => 'ID ' + r.id },
+  { label: 'by-name-surname', nameSource: 'Chat', key: (r: Person) => r.name + ' ' + r.surname },
+];
+const alex = records.find(r => r.name === 'Alex')!;
+const results = rules.map(({key, nameSource}) => {
+  const matches = records.filter(r => key(r) === key(alex));
+  // The sources are ordered from oldest to newest.
+  const fields = new Map<string, {value: string, record: Person}>();
+  for (const record of matches) {
+    for (const [field, value] of Object.entries(record.fields)) fields.set(field, {value, record});
+  }
+  const profile = matches.find(r => r.source === nameSource) ?? alex;
+  return { key, matches, fields, profile };
+});
+---
+<div class="identity-demo">
+  <div class="query">
+    <code><b>FIND ENTITY</b> person <b>WHERE</b> name = <em>"Alex"</em></code>
+    <div class="clause">
+      <code><b>USING IDENTITY</b></code>
+      <div role="radiogroup" aria-label="Identity rule">
+        {rules.map(({label},i) => <label><input type="radio" name="identity" value={label} checked={i === 0} />{label}</label>)}
+      </div>
+    </div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {results.map(({key,matches,fields,profile}) => (
+      <div class="output">
+        <div class="sources">
+          {records.map(r => (
+            <div class:list={['source', {excluded: !matches.includes(r)}]} style={{'--ink':r.color}}>
+              <div class="meta"><i></i>{r.source} · {r.date}<span>{matches.includes(r) ? '✓ Matched' : 'No match'}</span></div>
+              <strong>{key(r)}</strong>
+              <div class="facts">
+                {r.name} {r.surname} · {Object.entries(r.fields).map(([field,value],i) =>
+                  <span>{i ? ' · ' : ''}{matches.includes(r) && fields.get(field)?.record !== r ? <s>{value}</s> : value}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="orb" aria-hidden="true">
+          <svg viewBox="-110 -110 220 220">
+            {matches.map((r,i) => (
+              <g fill={r.color} style={{'--angle':(i * 180 / matches.length + 25) + 'deg'}}>
+                {Array.from({length: 144}, (_,j) => {
+                  const t = j * Math.PI / 72;
+                  const radius = 72 + 10 * Math.sin(t * 3);
+                  return <circle cx={radius*Math.cos(t)} cy={radius*Math.sin(t)*.67} r={1.45 + .8*Math.cos(t)} />
+                })}
+              </g>
+            ))}
+          </svg>
+          <span>{matches.length} → 1</span>
+        </div>
+        <div class="person">
+          <div class="meta">{matches.length === 1 ? '1 matching record' : matches.length + ' matching records'}<span class="origin" style={{'--ink':profile.color}}><i></i>Name from {profile.source}</span></div>
+          <h3>{profile.name} {profile.surname}</h3>
+          <div class="address">{profile.email}</div>
+          <dl>
+            {['Company','City','Goal'].map(field => {
+              const entry = fields.get(field);
+              return <div>
+                <dt>{field}</dt>
+                <dd>{entry ? entry.value : <span>Unknown</span>}</dd>
+                {entry && <dd class="origin" style={{'--ink':entry.record.color}}><i></i>{entry.record.source} · {entry.record.date}</dd>}
+              </div>
+            })}
+          </dl>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .identity-demo {grid-column:1/-1;min-width:0;background:#1c1124;color:#fff9ff;border-radius:1.6rem;--pad:clamp(1.2rem,3.3vw,3rem);overflow:hidden}
+  .query {background:#302039;padding:1.6rem var(--pad);display:grid;gap:.75rem}
+  code,label {font:500 clamp(.88rem,1.35vw,1.13rem)/1.6 monospace}
+  b {color:#efc9ff}
+  em {color:#82e3de;font-style:normal}
+  .clause,[role=radiogroup],.meta,.origin {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+  [role=radiogroup] {gap:.35rem}
+  label {cursor:pointer;position:relative;padding:.28rem .7rem;border-radius:.45rem;background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff38}
+  label:hover {background:#ffffff24}
+  label:has(:checked) {background:#efc9ff;color:#24132b}
+  label:has(:focus-visible) {outline:2px solid white;outline-offset:3px}
+  input {position:absolute;opacity:0;width:1px}
+  .output {display:none;padding:var(--pad);grid-template-columns:32% 31% 37%;align-items:center}
+  .identity-demo:has(label:nth-child(1) :checked) .output:nth-child(1),
+  .identity-demo:has(label:nth-child(2) :checked) .output:nth-child(2),
+  .identity-demo:has(label:nth-child(3) :checked) .output:nth-child(3) {display:grid}
+  .source {padding:1rem 0}
+  .source+.source,dl>div {border-top:1px solid #ffffff24}
+  .meta,.origin {color:var(--ink,#efc9ff);font-size:.87rem;gap:.45rem}
+  i {width:.56rem;height:.56rem;border-radius:50%;background:currentColor}
+  .meta span {margin-left:auto;font-size:.81rem}
+  strong {display:block;width:fit-content;max-width:100%;margin:.22rem 0;font-size:clamp(1rem,1.5vw,1.25rem)}
+  .source:not(.excluded) strong {background:var(--ink);color:#1c1124;padding-inline:.32em;border-radius:.2em}
+  .facts,.address,dt,dd span {color:#c7b9cc;font-size:.94rem}
+  .excluded,.excluded .meta,.excluded .facts {color:#ab9bb2}
+  .excluded i {background:none;border:1px solid}
+  .orb {display:grid;place-items:center;isolation:isolate;background:radial-gradient(closest-side,#a85cce33,transparent)}
+  svg,.orb span {grid-area:1/1}
+  svg {width:100%;height:auto}
+  g {transform:rotate(var(--angle));mix-blend-mode:screen}
+  .orb span {font:500 clamp(1.1rem,2.1vw,2rem) var(--serif)}
+  .person h3 {margin:.5rem 0;font-size:clamp(1.85rem,3.25vw,3.1rem)}
+  dl {margin:1.4rem 0 0}
+  dl>div {display:grid;grid-template-columns:1fr auto;align-items:center;padding:.65rem 0;min-height:5rem}
+  dt {grid-column:1/-1}
+  dd {margin:0;font-size:1.16rem;font-weight:550}
+  .origin {font-weight:400}
+  @media(prefers-reduced-motion:no-preference) {
+    g {animation:combine .75s cubic-bezier(.16,.75,.22,1) both}
+    .person {animation:reveal .4s .12s both}
+    @keyframes combine {from {transform:translateX(-35px) rotate(-60deg) scale(.5);opacity:0}}
+    @keyframes reveal {from {opacity:0;transform:translateY(.4rem)}}
+  }
+  @media(max-width:980px) {
+    .output {grid-template-columns:46% 46%;justify-content:space-between}
+    .orb {display:none}
+  }
+  @media(max-width:760px) {
+    .output {grid-template-columns:100%;gap:1.4rem}
+    .orb {display:grid;width:9rem;justify-self:center}
+    .source {padding:.72rem 0}
+    label {font-size:.8rem}
+  }
+  @media(max-width:420px) {
+    dl>div {grid-template-columns:1fr}
+  }
+</style>

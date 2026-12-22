@@ -1,0 +1,54 @@
+---
+const parts = [
+  { id: 'speaker', type: 'Entity · Person', text: 'I', value: 'You', color: '#ffc596', note: '“I” refers to you, the author of the message.' },
+  { id: 'travel', type: 'Relationship', text: 'am going to', value: 'going to', color: '#efc9ff', note: '“am going to” links you to Paris as your destination.' },
+  { id: 'city', type: 'Entity · City', text: 'Paris', value: 'Paris', color: '#82e3de', note: '“Paris” names the city you’re travelling to.' },
+];
+---
+<div class="trace">
+  <div class="message">
+    <small>Raw message · You · Travel plans</small>
+    <blockquote>“{parts.map((part,i) => <>{i > 0 && ' '}<label for={'trace-'+part.id} style={{'--tone':part.color}}>{part.text}</label></>)}.”</blockquote>
+  </div>
+  <div class="graph" role="radiogroup" aria-label="Trace a graph element to the raw message">
+    {parts.map(part => (
+      <label style={{'--tone':part.color}}>
+        <input type="radio" name="trace" id={'trace-'+part.id} checked={part.id === 'travel'} />
+        <strong>{part.value}</strong>
+        <span>{part.type}</span>
+      </label>
+    ))}
+  </div>
+  <div class="notes" aria-live="polite">
+    {parts.map(part => <div>{part.note}</div>)}
+  </div>
+  <small>Select a word or a graph element to trace the connection.</small>
+</div>
+<style>
+  .trace {grid-column:1/-1;text-align:center;padding:clamp(1rem,4vw,3rem) 0;background:radial-gradient(ellipse at 50% 30%,#40214e66,transparent 70%);border-top:1px solid var(--line);container-type:inline-size}
+  blockquote {margin:1rem 0 0;font:430 clamp(1.45rem,7cqw,5rem)/1.45 var(--serif);letter-spacing:-.05em}
+  label {cursor:pointer}
+  blockquote label {color:var(--tone);border-radius:.12em;box-shadow:inset 0 -2px var(--tone)}
+  .trace:has(#trace-speaker:checked) [for=trace-speaker],
+  .trace:has(#trace-travel:checked) [for=trace-travel],
+  .trace:has(#trace-city:checked) [for=trace-city],
+  .graph label:has(:checked) strong {background:var(--tone);color:var(--bg)}
+  .graph {display:grid;grid-template-columns:repeat(3,1fr);max-width:48rem;margin:clamp(2rem,5vw,4rem) auto 1.6rem;position:relative}
+  .graph label {display:grid;justify-items:center;gap:.65rem;position:relative;color:var(--tone)}
+  .graph strong {display:grid;place-items:center;min-width:65%;padding:0 .55em;height:clamp(2.6rem,6cqw,4rem);background:var(--bg);border:1px solid var(--tone);border-radius:4rem;font-size:clamp(.95rem,2.4cqw,1.5rem);font-weight:550;z-index:1}
+  .graph label:nth-child(2) strong {border-radius:.5rem}
+  .graph label:nth-child(2)::before,.graph label:nth-child(2)::after {content:'';position:absolute;top:clamp(1.3rem,3cqw,2rem);background:var(--tone)}
+  .graph label:nth-child(2)::before {left:-50%;width:168%;height:2px}
+  .graph label:nth-child(2)::after {right:-18%;transform:translateY(calc(-50% + 1px));width:.55rem;height:.8rem;clip-path:polygon(0 0,100% 50%,0 100%)}
+  .graph span {font-size:clamp(.73rem,1.8cqw,1rem)}
+  input {position:absolute;opacity:0;width:1px}
+  .graph label:hover strong, input:focus-visible + strong {outline:2px solid var(--tone);outline-offset:4px}
+  .notes {margin-bottom:.55rem;font-size:clamp(1rem,2cqw,1.25rem)}
+  .notes div {display:none}
+  .trace:has(#trace-speaker:checked) .notes div:first-child,
+  .trace:has(#trace-travel:checked) .notes div:nth-child(2),
+  .trace:has(#trace-city:checked) .notes div:last-child {display:block}
+  @media(prefers-reduced-motion:no-preference) {
+    blockquote label,strong {transition:background-color .2s,color .2s}
+  }
+</style>

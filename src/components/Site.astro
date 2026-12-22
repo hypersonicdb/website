@@ -1,0 +1,70 @@
+---
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/instrument-sans';
+import HeroMemory from '../components/HeroMemory';
+import '../style.css';
+const { title, description, page } = Astro.props;
+const newsletter = 'https://www.linkedin.com/newsletters/ai-for-business-leaders-7430140442660200448/';
+const contact = import.meta.env.PUBLIC_CONTACT_EMAIL;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <title>HyperSonic — {title}</title>
+</head>
+<body id="top" class={page}>
+  <header class="wrap">
+    <a class="brand" href="/"><b>Hyper</b>Sonic</a>
+    <nav aria-label="Main">
+      <a href="/business" aria-current={page === 'business' ? 'page' : undefined}>For Business</a>
+      <a href="/developers" aria-current={page === 'developers' ? 'page' : undefined}>For Developers</a>
+      {contact && <a class="extra" href={'mailto:' + contact}>Get in touch ↗</a>}
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div>
+        <slot name="intro" />
+        <p>We’ll announce the launch in our LinkedIn newsletter, <strong>AI for Business Leaders</strong>.</p>
+        <a class="cta" href={newsletter}>Subscribe on LinkedIn <span aria-hidden="true">↗</span></a>
+        <slot name="secondary" />
+      </div>
+      <div class="visual">
+        <HeroMemory developers={page === "developers" || page === "business"} client:only="react" />
+      </div>
+    </section>
+    <slot />
+    <section class="end" id="start">
+      <h2>Get notified when HyperSonic is ready.</h2>
+      <p>We’re building our AI memory database. Subscribe to <strong>AI for Business Leaders</strong> on LinkedIn for the launch announcement.</p>
+      <a class="cta" href={newsletter}>Subscribe on LinkedIn <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/">© 2026 HyperSonic</a><a href="#top">Back to top ↑</a></footer>
+  <script>
+    document.querySelectorAll<HTMLLabelElement>('.identity-demo label, .trace label').forEach(label => {
+      label.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && label.control instanceof HTMLInputElement) {
+          label.control.checked = true;
+        }
+      });
+    });
+
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const reveal = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('visible');
+          reveal.unobserve(entry.target);
+        }
+      }, { rootMargin: '0px 0px -5% 0px' });
+      document.querySelectorAll('h2, .split > div > p, .conversation:not(.chat) > div, .mechanism h3, .mechanism p, .explorer, .comparison h3, .code pre, .flow, .contrast').forEach(el => {
+        reveal.observe(el);
+      });
+    }
+  </script>
+</body>
+</html>

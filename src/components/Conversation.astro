@@ -1,0 +1,130 @@
+---
+interface Props {
+  lines: readonly (readonly string[])[];
+}
+const { lines } = Astro.props;
+const chat = lines.some(([who]) => who === 'Your AI');
+---
+<div class:list={['conversation', { chat }]}>
+  {lines.map(([who, text, answer]) => who === 'HyperSonic' ? (
+    <div class="lookup">
+      <small><span class="brand"><b>Hyper</b>Sonic</span> Searching memory</small>
+      <code><b>QUERY:</b> {text}</code>
+      <code><b>ANSWER:</b> {answer}</code>
+    </div>
+  ) : (
+    <div class:list={{ reply: who === 'Your AI' }}>
+      <small>{who}</small>
+      {who.includes('Inferred') ? <h3>{text}</h3> : <p>{text}</p>}
+    </div>
+  ))}
+</div>
+
+<style>
+  .chat { display: grid; gap: 1rem; align-content: start; margin-top: 1rem }
+  .chat > div {
+    width: fit-content;
+    max-width: 90%;
+    padding: .85rem 1.15rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .25rem 1.3rem 1.3rem;
+  }
+  .chat p { font-size: clamp(1.2rem, 1.65vw, 1.5rem); line-height: 1.45 }
+  .chat small { font-weight: 650; opacity: .8 }
+  .chat .reply {
+    justify-self: end;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: transparent;
+    border-radius: 1.3rem .25rem 1.3rem 1.3rem;
+  }
+  .reply small {
+    width: fit-content;
+    margin-left: auto;
+    padding: .12rem .65rem;
+    border-radius: 1rem;
+    background: var(--accent);
+    color: var(--bg);
+    opacity: 1;
+  }
+  :global(.light) .reply small { color: white }
+  .chat .lookup {
+    justify-self: center;
+    background: #87c9e00e;
+    border: 1px dashed #9ed5eb45;
+    border-radius: 1rem;
+    color: #c6dae6;
+    min-width: 0;
+  }
+  .lookup small { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-weight: 400; opacity: 1; color: #a4bdcc }
+  .lookup .brand { font-size: 1.15rem; color: #b7e5f6 }
+  .lookup code { display: block; margin-top: .65rem; font-size: clamp(.85rem, 1.1vw, 1rem); overflow-wrap: anywhere }
+  .lookup code b { color: #9cdbef }
+  @media (prefers-reduced-motion: no-preference) {
+    .lookup:not(.pending) code:last-child { animation: lookup-result .25s .7s backwards }
+    @keyframes lookup-result { from { opacity: 0 } }
+  }
+  .chat .pending { opacity: 0 }
+  ::highlight(untyped) { color: transparent }
+</style>
+
+<script>
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!motion.matches && 'IntersectionObserver' in window && 'highlights' in CSS && 'Highlight' in window) {
+    // Hide only the untyped suffix so wrapping and screen-reader text stay stable.
+    const untyped = new Highlight();
+    CSS.highlights.set('untyped', untyped);
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        play(target);
+      }
+    }, { rootMargin: '0px 0px -12% 0px' });
+
+    function play(chat: Element) {
+      const turns = Array.from(chat.children);
+      let index = 0;
+      let start = performance.now();
+      const range = new Range();
+      function type(now: number) {
+        if (motion.matches || !chat.getClientRects().length) {
+          untyped.delete(range);
+          turns.forEach(turn => turn.classList.remove('pending'));
+          return;
+        }
+        if (now >= start) {
+          const turn = turns[index];
+          turn.classList.remove('pending');
+          if (turn.matches('.lookup')) {
+            if (++index === turns.length) return;
+            start = now + 1400;
+            requestAnimationFrame(type);
+            return;
+          }
+          const text = turn.querySelector('p')!.firstChild as Text;
+          const count = Math.floor((now - start) / (turn.matches('.reply') ? 14 : 22));
+          if (count < text.length) {
+            range.setStart(text, count);
+            range.setEnd(text, text.length);
+            untyped.add(range);
+          } else {
+            untyped.delete(range);
+            if (++index === turns.length) return;
+            start = now + 320;
+          }
+        }
+        requestAnimationFrame(type);
+      }
+      requestAnimationFrame(type);
+    }
+
+    document.querySelectorAll('.chat').forEach(chat => {
+      for (const turn of chat.children) turn.classList.add('pending');
+      observer.observe(chat);
+    });
+    motion.addEventListener('change', () => {
+      observer.disconnect();
+      document.querySelectorAll('.chat .pending').forEach(turn => turn.classList.remove('pending'));
+    }, { once: true });
+  }
+</script>

@@ -1,0 +1,88 @@
+---
+import MemoryExplorer from '../components/MemoryExplorer';
+import ContextSearch from '../components/ContextSearch';
+import SemanticTrace from '../components/SemanticTrace.astro';
+import IdentityMerge from '../components/IdentityMerge.astro';
+import AnnaTimeline from '../components/AnnaTimeline';
+import Conversation from '../components/Conversation.astro';
+import Site from '../components/Site.astro';
+import { stories } from '../stories';
+
+const example = 'MEMORIZE "Sarah introduced me to David in Barcelona."';
+const question = 'RECALL "Who introduced me to David?"';
+---
+<Site page="developers" title="The first database for AI memory" description="HyperSonic is an AI memory database in development. See how we plan to use AQL for AI memory and subscribe on LinkedIn for launch news.">
+  <Fragment slot="intro">
+    <h1><span>The first </span><span>database </span><span>for AI </span><span>memory.</span></h1>
+    <p>We’re building HyperSonic, a database that searches the way people remember. Start with a place, a face or a rainy afternoon. Each clue narrows the search. No exact name or ID required.</p>
+  </Fragment>
+  <div slot="secondary" class="example-links"><a class="why" href="#demo">See how it works ↓</a><a class="why" href="#hypergraph">Explore the hypergraph ↓</a><a class="why" href="#sql">Compare with SQL ↓</a></div>
+    {stories.map(({ id, topic, title, lines, action, explanation, control, views }, index) => (
+      <section id={id} class:list={['story', { light: ['context', 'identity', 'sources'].includes(id) }]}>
+        <div class="wrap split step">
+          <div class="intro">
+            <small>0{index + 1} / {topic}</small>
+            <h2>{title}</h2>
+          </div>
+          {lines.length > 0 && <Conversation lines={lines} />}
+          <div class="mechanism">
+            <h3>{action}</h3>
+            <p>{explanation}</p>
+            {id === 'context' && <p>With an exact SQL match on a restaurant name, you need the name. Here, you describe the afternoon.</p>}
+          </div>
+          {id === 'history' && <AnnaTimeline client:visible />}
+          {id === 'context' && views && <ContextSearch client:visible lines={lines} views={views} control={control!} />}
+          {id === 'identity' && <IdentityMerge />}
+          {id === 'semantic' && <SemanticTrace />}
+          {id === 'dreaming' && (
+            <div id="hypergraph">
+              <h3>How the hypergraph enables Dreaming</h3>
+              <p>A hyperedge groups everyone at an event with the place and the source. Maya links two events, so HyperSonic could connect her calendar entry with her dinner diary while keeping both sources intact.</p>
+              <small class="property-hint">Hover over or tap a colored region to explore an event. Select a dot to see its properties.</small>
+              <MemoryExplorer client:visible />
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+    <section id="sql" class="wrap comparison">
+      <h2>Why not just use SQL?</h2>
+      <p class="statement">With a typical SQL query, you specify what must match. With HyperSonic, you describe what you remember.</p>
+      <div class="split">
+        <div><h3>Building memory with SQL</h3>
+          <p>“Where did we eat that rainy afternoon?” A restaurant table might hold the name and address. The rain is in a travel diary. The lake is in a photo caption.</p>
+          <p>SQL can bring them together. Your team designs the links, adds search and decides how to keep track of changes.</p>
+        </div>
+        <div><h3>Recalling with HyperSonic</h3>
+          <p>In this example, HyperSonic would search the diary entry, caption and restaurant visit by meaning and shared context. Each clue would narrow the results.</p>
+          <p>We plan to include identity rules, version history and links to the original messages behind each answer.</p>
+        </div>
+      </div>
+    </section>
+    <section id="developers" class="wrap split">
+      <div><h2>We’re building a database around memory.</h2>
+      <p>Here’s how we envision AQL working. <code>MEMORIZE</code> would save a message. <code>RECALL</code> would find messages relevant to your question.</p></div>
+      <div class="code">
+        <div class="tools">AQL <button id="copy" aria-live="polite">Copy example</button></div>
+        <pre><code><em>MEMORIZE</em> {example.slice(9)}<br/><br/><em>RECALL</em> {question.slice(7)}</code></pre>
+        <small>This example illustrates the proposed AQL syntax. It may change before launch.</small>
+        <details><summary>Need more control?</summary><p>Find the original messages where someone wrote about a concert. This example uses a person type and an author role.</p>
+          <pre><code>FIND "concert" IN CONTEXT WITH PROVENANCE<br/>  [ person AS "author", "concert" IN * ]</code></pre>
+          <p>We plan to combine text, vector and context search in one database that can run across multiple nodes.</p></details>
+      </div>
+    </section>
+  <script>
+    const copy = document.querySelector('#copy')!;
+    copy.addEventListener('click', async () => {
+      const code = document.querySelector('pre')!;
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        copy.textContent = 'Copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        copy.textContent = 'Selected — copy manually';
+      }
+      setTimeout(() => copy.textContent = 'Copy example', 3000);
+    });
+  </script>
+</Site>
