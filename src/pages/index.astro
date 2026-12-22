@@ -1,24 +1,4 @@
 ---
-import Site from '../components/Site.astro';
+import Developers from './developers.astro';
 ---
-<Site page="home" title="AI needs memory" description="We’re building HyperSonic, a database for AI memory. Subscribe to AI for Business Leaders on LinkedIn to hear when it’s ready.">
-  <Fragment slot="intro">
-    <h1><span>AI needs</span><span>memory.</span></h1>
-    <p>We’re building HyperSonic, a database that will help AI remember past conversations and pick up where you left off.</p>
-  </Fragment>
-  <section class="light">
-    <div class="wrap split">
-      <div><h2>“What did we promise this customer?”</h2>
-      <p>The request came by email. The promise was made on a call. The replacement shipped yesterday. Give your team the whole story.</p>
-      <a class="why" href="/business#customers">Explore company memory →</a></div>
-      <div><h2>How will AI find the answer?</h2>
-      <p>HyperSonic will find related messages by context, keep earlier versions and show where each detail came from.</p>
-      <a class="why" href="/developers#context">See a context search example →</a></div>
-    </div>
-  </section>
-  <script>
-    // Keep links to the original developer examples working.
-    const examples = ['demo','context','history','connections','identity','semantic','sources','dreaming','sql','developers'];
-    if (examples.includes(location.hash.slice(1))) location.replace('/developers' + location.hash);
-  </script>
-</Site>
+<Developers />
